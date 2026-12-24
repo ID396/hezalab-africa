@@ -160,6 +160,7 @@ export interface StudentProgressRecord {
   rubricScores?: RubricScoreEntry[] | null;
   gradedAt?: string | null;
   attemptNumber?: number;
+  xpAwarded?: boolean;
   timeOnTaskSeconds?: number;
   misconceptionsDetected?: string[];
   observations: string;

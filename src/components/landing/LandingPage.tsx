@@ -6,10 +6,10 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { translate } from '../../i18n/translations';
-import heroImage from '../../assets/images/hero_lab_simulation_1793452400723.jpg';
-import physicsImage from '../../assets/images/lab_physics_workspace_1793452401236.jpg';
-import chemistryImage from '../../assets/images/lab_chemistry_workspace_1793452402157.jpg';
-import biologyImage from '../../assets/images/lab_biology_microscope_1793452401973.jpg';
+import heroImage from '../../assets/images/hero_lab_simulation.webp';
+import physicsImage from '../../assets/images/lab_physics_workspace.webp';
+import chemistryImage from '../../assets/images/lab_chemistry_workspace.webp';
+import biologyImage from '../../assets/images/lab_biology_microscope.webp';
 import {
   FlaskConical,
   Atom,
@@ -275,11 +275,19 @@ export const LandingPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
             <div>
               <div className="relative h-48 overflow-hidden">
-                <img
-                  src={physicsImage}
-                  alt="Physics laboratory with multimeters and circuits"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {!accessibility.lowBandwidth ? (
+                  <img
+                    src={physicsImage}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Physics laboratory with multimeters and circuits"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center" aria-hidden="true">
+                    <Atom className="w-12 h-12 text-teal-400" />
+                  </div>
+                )}
                 <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-sm text-teal-400 text-xs font-semibold flex items-center gap-1.5">
                   <Atom className="w-3.5 h-3.5" />
                   <span>Physics Wing</span>
@@ -309,11 +317,19 @@ export const LandingPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
             <div>
               <div className="relative h-48 overflow-hidden">
-                <img
-                  src={chemistryImage}
-                  alt="Chemistry laboratory titration setup"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {!accessibility.lowBandwidth ? (
+                  <img
+                    src={chemistryImage}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Chemistry laboratory titration setup"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center" aria-hidden="true">
+                    <FlaskConical className="w-12 h-12 text-indigo-400" />
+                  </div>
+                )}
                 <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-sm text-indigo-400 text-xs font-semibold flex items-center gap-1.5">
                   <FlaskConical className="w-3.5 h-3.5" />
                   <span>Chemistry Wing</span>
@@ -343,11 +359,19 @@ export const LandingPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
             <div>
               <div className="relative h-48 overflow-hidden">
-                <img
-                  src={biologyImage}
-                  alt="Biology laboratory microscope"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {!accessibility.lowBandwidth ? (
+                  <img
+                    src={biologyImage}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Biology laboratory microscope"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center" aria-hidden="true">
+                    <Dna className="w-12 h-12 text-emerald-400" />
+                  </div>
+                )}
                 <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-sm text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
                   <Dna className="w-3.5 h-3.5" />
                   <span>Biology Wing</span>

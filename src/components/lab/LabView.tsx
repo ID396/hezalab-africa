@@ -28,6 +28,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { downloadGeneratedLabFile } from '../../utils/generatedLabFile';
+import { PASS_SCORE_PCT, earnsXp, getQuizOutcome } from '../../utils/quizOutcome';
 
 const OhmsLawSim = lazy(() => import('../experiments/physics/OhmsLawSim').then(module => ({ default: module.OhmsLawSim })));
 const ProjectileMotionSim = lazy(() => import('../experiments/physics/ProjectileMotionSim').then(module => ({ default: module.ProjectileMotionSim })));
@@ -124,6 +125,8 @@ export const LabView: React.FC = () => {
     isAuthenticated,
     isOfflineSimulated,
     studentProfile,
+    studentProgress,
+    accessibility,
     showToast
   } = useApp();
 
@@ -235,14 +238,20 @@ export const LabView: React.FC = () => {
     setLastSessionSeconds(elapsedSec);
     setLastMisconceptions(detectedMisconceptions);
 
-    const wasAlreadyCompleted = studentProfile.completedExperimentIds.includes(currentExp.id);
     const scorePct = Math.round((correctCount / currentExp.questions.length) * 100);
     setQuizScore(scorePct);
-    setXpAwardedThisRun(isAuthenticated && !isOfflineSimulated && !wasAlreadyCompleted ? currentExp.xpReward : 0);
+    const priorAttempts = studentProgress.filter(
+      record => record.studentId === studentProfile.id && record.experimentId === currentExp.id
+    );
+    setXpAwardedThisRun(
+      isAuthenticated && !isOfflineSimulated && earnsXp(scorePct, priorAttempts) ? currentExp.xpReward : 0
+    );
     setQuizSubmitted(true);
     setActiveTab('results');
 
-    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    if (getQuizOutcome(scorePct).passed && !accessibility.reducedMotion) {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    }
 
     completeExperiment(
       currentExp.id,
@@ -253,6 +262,13 @@ export const LabView: React.FC = () => {
         misconceptionsDetected: detectedMisconceptions
       }
     );
+  };
+
+  const handleRetryQuiz = () => {
+    setSelectedAnswers({});
+    setQuizSubmitted(false);
+    setActiveTab('quiz');
+    sessionStartRef.current = Date.now();
   };
 
   const renderExperimentSimulator = () => {
@@ -298,6 +314,7 @@ export const LabView: React.FC = () => {
   };
 
   const isCompleted = studentProfile.completedExperimentIds.includes(currentExp.id);
+  const quizOutcome = getQuizOutcome(quizScore);
 
   const workflowTabs: { id: LabTab; label: string; icon: React.ReactNode }[] = [
     { id: 'experiment', label: 'Workbench', icon: <Play className="w-3.5 h-3.5" /> },
@@ -870,7 +887,7 @@ export const LabView: React.FC = () => {
                 </span>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                Verify your conceptual understanding of {currentExp.title}.
+                Verify your conceptual understanding of {currentExp.title}. Score {PASS_SCORE_PCT}% or more to pass and earn XP.
               </p>
             </div>
 
@@ -957,27 +974,34 @@ export const LabView: React.FC = () => {
 
         {activeTab === 'results' && (
           <div className="bg-white dark:bg-slate-900 rounded-xl p-8 border border-slate-200 dark:border-slate-800 text-center max-w-2xl mx-auto space-y-6">
-            <div className="w-16 h-16 rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto">
-              <Award className="w-8 h-8" />
+            <div
+              className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto ${
+                quizOutcome.passed
+                  ? 'bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400'
+                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'
+              }`}
+            >
+              {quizOutcome.passed ? <Award className="w-8 h-8" /> : <BookOpen className="w-8 h-8" />}
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Practical Mastery Certified!</h2>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{quizOutcome.heading}</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">{quizOutcome.guidance}</p>
               <p className="text-xs text-slate-500">
                 {!isAuthenticated
                   ? `Completed ${currentExp.title} in preview mode. Sign in to save results and earn XP.`
                   : isOfflineSimulated
                     ? `Completed ${currentExp.title}. Saved locally and queued to sync when back online.`
-                    : `You have successfully completed ${currentExp.title} and submitted your lab record.`}
+                    : `Your ${currentExp.title} lab record has been submitted.`}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <div className="text-xs text-slate-500">Mastery &amp; Score</div>
-                <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-teal-600 dark:text-teal-400">{quizScore}%</div>
+                <div className={`mt-1 text-2xl font-bold font-mono tabular-nums ${quizOutcome.passed ? 'text-teal-600 dark:text-teal-400' : 'text-amber-700 dark:text-amber-400'}`}>{quizScore}%</div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                  {quizScore >= 80 ? 'Mastered' : quizScore >= 60 ? 'Developing' : 'Needs Review'}
+                  {quizOutcome.tierLabel}
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
@@ -1005,13 +1029,33 @@ export const LabView: React.FC = () => {
               >
                 Replay Workbench
               </button>
+              {!quizOutcome.passed && (
+                <>
+                  <button
+                    onClick={() => setActiveTab('quiz')}
+                    className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200"
+                  >
+                    Review Answers
+                  </button>
+                  <button
+                    onClick={handleRetryQuiz}
+                    className="px-5 py-2 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white"
+                  >
+                    Try Quiz Again
+                  </button>
+                </>
+              )}
               <button
                 onClick={() => {
                   const currentIndex = subjectExperiments.findIndex(e => e.id === selectedExperimentId);
                   const nextExp = subjectExperiments[currentIndex + 1] || subjectExperiments[0];
                   handleSelectExperiment(nextExp.id);
                 }}
-                className="px-5 py-2 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white flex items-center gap-1.5"
+                className={`px-5 py-2 text-xs font-semibold rounded-lg flex items-center gap-1.5 ${
+                  quizOutcome.passed
+                    ? 'bg-teal-600 hover:bg-teal-500 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200'
+                }`}
               >
                 <span>Next Investigation</span>
                 <ArrowRight className="w-3.5 h-3.5" />

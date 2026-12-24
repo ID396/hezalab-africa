@@ -117,7 +117,7 @@ begin
   if coalesce(learner_consent, false) and not coalesce(learner_minimized, true) and not coalesce(school_minimized, false) then
     stored_seconds := greatest(0, least(14400, coalesce(p_time_on_task_seconds, 0)));
   end if;
-  stored_misconceptions := coalesce(p_misconceptions, '{}')[1:10];
+  stored_misconceptions := (coalesce(p_misconceptions, '{}'))[1:10];
 
   select id into new_record_id
   from public.progress_records

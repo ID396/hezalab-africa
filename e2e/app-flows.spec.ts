@@ -76,6 +76,26 @@ test.describe('HezaLab Core E2E Flows & Cross-Device Reliability', () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test('a failed quiz is never shown as mastery and can be retried', async ({ page }) => {
+    await page.goto('/lab');
+    await page.getByRole('button', { name: 'Quiz' }).click();
+    // None of the three Ohm's Law questions has the fourth option as its answer.
+    for (const option of ['The current quadruples', 'Ammeter in parallel, voltmeter in series', '36 Ω']) {
+      await page.getByRole('button', { name: option }).click();
+    }
+    await page.getByRole('button', { name: 'Submit Assessment' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Not passed yet' })).toBeVisible();
+    await expect(page.getByText(/mastered|certified/i)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Try Quiz Again' }).click();
+    for (const option of ['The current is halved', 'Ammeter in series, voltmeter in parallel', '48 Ω']) {
+      await page.getByRole('button', { name: option }).click();
+    }
+    await page.getByRole('button', { name: 'Submit Assessment' }).click();
+    await expect(page.getByRole('heading', { name: 'Practical mastered!' })).toBeVisible();
+  });
+
   test('auth screen exposes sign-in, password reset, and Google sign-in controls cleanly', async ({
     page
   }) => {

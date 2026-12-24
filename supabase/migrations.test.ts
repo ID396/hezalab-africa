@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
+import { PASS_SCORE_PCT } from '../src/utils/quizOutcome';
 
 const MIGRATIONS_DIR = path.resolve(process.cwd(), 'supabase/migrations');
 
@@ -130,5 +131,17 @@ describe('supabase migrations ordering and security invariants', () => {
     expect(trustExportDeleteSql).toContain("check (preferred_locale in ('en', 'rw', 'fr', 'sw'))");
     expect(trustExportDeleteSql).toContain('create or replace function public.export_my_personal_data()');
     expect(trustExportDeleteSql).toContain('create or replace function public.delete_my_account()');
+  });
+
+  it('bases streaks on all activity and pays XP once, on the first pass, in the live submit function', () => {
+    const live = [
+      ...combinedSql.matchAll(/create or replace function public\.submit_experiment_result\([\s\S]*?\$\$;/g)
+    ].at(-1)![0];
+
+    expect(live).toMatch(
+      /select max\(completed_at\) into previous_completion_date\s+from public\.progress_records where student_id = current_user_id;/
+    );
+    expect(live).toContain(`p_score >= ${PASS_SCORE_PCT} and not coalesce(bool_or(xp_awarded), false)`);
+    expect(live).toContain('case when earns_xp then canonical_xp else 0 end');
   });
 });

@@ -617,6 +617,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         rubricScores: Array.isArray(row.rubric_scores) ? (row.rubric_scores as RubricScoreEntry[]) : null,
         gradedAt: typeof row.graded_at === 'string' ? row.graded_at : null,
         attemptNumber: typeof row.attempt_number === 'number' ? row.attempt_number : 1,
+        xpAwarded: typeof row.xp_awarded === 'boolean' ? row.xp_awarded : undefined,
         timeOnTaskSeconds: typeof row.time_on_task_seconds === 'number' ? row.time_on_task_seconds : 0,
         misconceptionsDetected: Array.isArray(row.misconceptions_detected)
           ? (row.misconceptions_detected as string[])

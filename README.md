@@ -89,6 +89,7 @@ Open [http://localhost:3000](http://localhost:3000).
    - [`202612240001_analytics_outcomes_and_privacy.sql`](./supabase/migrations/202612240001_analytics_outcomes_and_privacy.sql)
    - [`202612250001_trust_privacy_export_delete.sql`](./supabase/migrations/202612250001_trust_privacy_export_delete.sql)
    - [`202612260001_enterprise_ecosystem.sql`](./supabase/migrations/202612260001_enterprise_ecosystem.sql)
+   - [`202612270001_streak_and_passing_xp.sql`](./supabase/migrations/202612270001_streak_and_passing_xp.sql)
 3. In **Authentication → Providers**, enable email/password sign-in and
    configure email confirmation and password recovery.
 4. In **Authentication → URL Configuration**, set the local site URL to
